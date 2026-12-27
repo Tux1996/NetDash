@@ -142,6 +142,15 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    Link("NetDash by Nagarjun04 on GitHub",
+                         destination: URL(string: "https://github.com/Nagarjun04/NetDash")!)
+                } header: {
+                    Text("Credits")
+                } footer: {
+                    Text("Based on a script by Nagarjun04, who also inspired this app. Used with permission.")
+                }
+
+                Section {
                     Button("Reset saved data", role: .destructive) { confirmReset = true }
                 } footer: {
                     Text("Clears history, baseline, speed result and event log. Settings are kept.")

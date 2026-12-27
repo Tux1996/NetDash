@@ -1,8 +1,11 @@
 # NetDash for iPhone
 
 A SwiftUI + WidgetKit app with dot-matrix widgets for network status, a home server and today's weather.
-Ported from a Scriptable widget based on [Nagarjun04/NetDash](https://github.com/Nagarjun04/NetDash).
-That project has no licence file, and this repository does not add one.
+
+## Credit
+The original script and the inspiration for this iOS app come from **Nagarjun04's**
+[NetDash](https://github.com/Nagarjun04/NetDash). This port is based on that work and uses it with the
+creator's permission.
 
 ## Set up
 1. Create `Local.xcconfig` next to `Config.xcconfig` with your own values (it is not committed):
