@@ -1,0 +1,10 @@
+// Placeholders. Put your own values in Local.xcconfig (not committed), which overrides these.
+DEVELOPMENT_TEAM =
+BUNDLE_PREFIX = com.example
+SERVER_ID = server
+SERVER_NAME = My Server
+SERVER_LABEL = SRV
+SERVER_HOST = server.example.ts.net
+SERVER_IP = 100.64.0.1
+
+#include? "Local.xcconfig"

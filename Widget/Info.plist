@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>NetDash</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>XPC!</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>NDAppGroup</key>
+	<string>group.$(BUNDLE_PREFIX).netdash</string>
+	<key>NDServerHost</key>
+	<string>$(SERVER_HOST)</string>
+	<key>NDServerID</key>
+	<string>$(SERVER_ID)</string>
+	<key>NDServerIP</key>
+	<string>$(SERVER_IP)</string>
+	<key>NDServerLabel</key>
+	<string>$(SERVER_LABEL)</string>
+	<key>NDServerName</key>
+	<string>$(SERVER_NAME)</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+	</dict>
+	<key>NSExtension</key>
+	<dict>
+		<key>NSExtensionPointIdentifier</key>
+		<string>com.apple.widgetkit-extension</string>
+	</dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>NetDash checks the servers you add on your network.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>NetDash uses your location to show local weather.</string>
+	<key>NSWidgetWantsLocation</key>
+	<true/>
+</dict>
+</plist>

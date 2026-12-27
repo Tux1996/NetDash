@@ -1,0 +1,7 @@
+.DS_Store
+build/
+.build/
+*.xcodeproj
+Local.xcconfig
+# The original script is not ours to redistribute.
+NetDash.original.js
