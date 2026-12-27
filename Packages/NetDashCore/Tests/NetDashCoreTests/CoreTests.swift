@@ -133,3 +133,13 @@ final class AppGroupTests: XCTestCase {
         XCTAssertEqual(AppGroup.candidates(info: [:], profile: nil, configured: "group.built"), ["group.built"])
     }
 }
+
+final class ClockTests: XCTestCase {
+    func testTwelveAndTwentyFourHour() {
+        func at(_ h: Int, _ m: Int) -> Date { Calendar.current.date(from: DateComponents(year: 2026, month: 6, day: 1, hour: h, minute: m))! }
+        XCTAssertEqual(Format.time(at(0, 5), twelveHour: true), "12:05 AM")
+        XCTAssertEqual(Format.time(at(12, 0), twelveHour: true), "12:00 PM")
+        XCTAssertEqual(Format.time(at(15, 20), twelveHour: true), "3:20 PM")
+        XCTAssertEqual(Format.time(at(3, 7), twelveHour: false), "03:07")
+    }
+}

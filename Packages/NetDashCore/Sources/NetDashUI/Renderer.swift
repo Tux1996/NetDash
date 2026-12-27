@@ -73,7 +73,7 @@ struct Renderer {
             pen.text(head, sx + 32, sy + 15, 2.35, 0.76, t.dim, maxWidth: 380)
             let latW = pen.text(f.latency.map { "\($0)MS" } ?? "ERR", sx + sw - 18, sy + 15, 2.6, 0.8,
                                 latencySlow ? t.bad : live, align: .right)
-            pen.text(Format.hhmm(r.checkedAt) + (r.cached ? " CACHE" : ""), sx + sw - 30 - latW, sy + 16, 2.2, 0.72,
+            pen.text(Format.time(r.checkedAt, twelveHour: c.twelveHour) + (r.cached ? " CACHE" : ""), sx + sw - 30 - latW, sy + 16, 2.2, 0.72,
                      t.dim, align: .right)
             for x in stride(from: sx + 18, to: sx + sw - 18, by: 6) { pen.dot(x, sy + 37, 1.8, t.unlit) }
 
@@ -139,7 +139,7 @@ struct Renderer {
             pen.text("LOC " + String(location.prefix(15)), rx, sy + 99, 2.2, 0.74, t.dim, maxWidth: rw)
             pen.text(dnsLine, rx, sy + 122, 2.15, 0.74, dnsFailed ? t.bad : t.dim, maxWidth: rw)
             pen.text(publicLine, rx, sy + 145, 2.15, 0.74, t.dim, maxWidth: rw)
-            pen.text("\(Format.hhmm(r.checkedAt))  \(f.v6 == nil ? "NO V6" : "V6")  \(r.ipChanges)CHG", rx, sy + 168, 2.0, 0.72,
+            pen.text("\(Format.time(r.checkedAt, twelveHour: c.twelveHour))  \(f.v6 == nil ? "NO V6" : "V6")  \(r.ipChanges)CHG", rx, sy + 168, 2.0, 0.72,
                      v6Warn ? t.warn : t.dim, maxWidth: rw)
         }
 

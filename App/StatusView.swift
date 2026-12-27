@@ -82,7 +82,7 @@ struct StatusView: View {
     private var footer: String {
         guard let r = model.reading else { return "Measuring…" }
         let st = LatencyStats(r.history)
-        return "Checked \(r.checkedAt.formatted(date: .omitted, time: .shortened)). "
+        return "Checked \(Format.time(r.checkedAt, twelveHour: model.settings.usesTwelveHour)). "
             + "Loss \(st.loss)% is inferred: the share of failed checks in saved history (\(r.history.count) so far). It does not measure packet loss."
     }
 

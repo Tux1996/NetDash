@@ -31,6 +31,7 @@ public struct DashContent: Sendable {
     public var checks: [CheckResult]
     public var theme: ThemeName
     public var accentHex: String?
+    public var twelveHour = false
     public var layout: MediumLayout
     public var speed: SpeedResult?
     public var latencyWarnMs: Int
@@ -49,6 +50,7 @@ public struct DashContent: Sendable {
         self.checks = reading?.visibleChecks(only: only.map { $0.intersection(active) } ?? active) ?? []
         self.theme = theme ?? settings.theme
         self.accentHex = settings.accentHex
+        self.twelveHour = settings.usesTwelveHour
         self.layout = layout ?? settings.layout
         self.speed = speed
         self.latencyWarnMs = settings.latencyWarnMs

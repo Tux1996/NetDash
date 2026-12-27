@@ -102,7 +102,8 @@ extension Renderer {
     /// Clock and date on the left, weather on the right, speed along the bottom. 260 units tall from `y`.
     private func local(at y: Double) {
         let date = c.now.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(Locale(identifier: "en_US")))
-        pen.text(Format.hhmm(c.now), 42, y + 24, 10.5, 0.8, t.fg, maxWidth: 320)
+        let clockWidth = pen.text(Format.hhmm(c.now, twelveHour: c.twelveHour), 42, y + 24, 10.5, 0.8, t.fg, maxWidth: 320)
+        if c.twelveHour { pen.text(Format.meridiem(c.now), 42 + clockWidth + 10, y + 76, 3.0, 0.78, t.dim) }
         pen.text(date.replacingOccurrences(of: ",", with: "").uppercased(), 42, y + 118, 3.2, 0.76, t.accent, maxWidth: 320)
         let place = c.weather?.place ?? f.city
         pen.text(place.isEmpty ? "?" : place.uppercased(), 42, y + 158, 2.8, 0.76, t.dim, maxWidth: 320)

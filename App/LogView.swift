@@ -9,7 +9,7 @@ struct LogView: View {
             List(model.log) { event in
                 VStack(alignment: .leading) {
                     Text("\(event.type)  \(event.detail)").font(.system(.body, design: .monospaced))
-                    Text(event.ts.formatted(date: .abbreviated, time: .shortened)).font(.caption).foregroundStyle(.secondary)
+                    Text(event.ts.formatted(date: .abbreviated, time: .omitted) + ", " + Format.time(event.ts, twelveHour: model.settings.usesTwelveHour)).font(.caption).foregroundStyle(.secondary)
                 }
             }
             .overlay {

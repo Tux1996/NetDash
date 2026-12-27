@@ -103,6 +103,11 @@ struct SettingsView: View {
                     if draft.accentHex != nil {
                         Button("Use the theme’s color") { draft.accentHex = nil }
                     }
+                    Picker("Clock", selection: Binding(
+                        get: { draft.usesTwelveHour }, set: { draft.twelveHour = $0 })) {
+                        Text("12-hour").tag(true)
+                        Text("24-hour").tag(false)
+                    }
                     Picker("Medium layout", selection: $draft.layout) {
                         Text("Dot Deck").tag(MediumLayout.deck)
                         Text("Dot Count").tag(MediumLayout.count)

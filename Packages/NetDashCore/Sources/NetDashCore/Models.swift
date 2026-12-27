@@ -107,6 +107,9 @@ public struct AppSettings: Codable, Sendable, Equatable {
     public var weatherPlace: String?
     /// Custom accent as "RRGGBB"; nil keeps the theme's own.
     public var accentHex: String?
+    /// nil keeps the 24-hour clock.
+    public var twelveHour: Bool?
+    public var usesTwelveHour: Bool { twelveHour ?? false }
     public var useLocation: Bool?
     public var usesLocation: Bool { useLocation ?? true }
 
@@ -276,8 +279,19 @@ public enum Format {
         return p.count <= 3 ? ip : "\(p[0]):\(p[1])..\(p[p.count - 1])"
     }
 
-    public static func hhmm(_ date: Date) -> String {
+    /// "15:05", or "3:05" in 12-hour form; `meridiem` supplies the AM or PM separately.
+    public static func hhmm(_ date: Date, twelveHour: Bool = false) -> String {
         let c = Calendar.current.dateComponents([.hour, .minute], from: date)
-        return String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0)
+        let hour = c.hour ?? 0
+        if twelveHour { return String(format: "%d:%02d", (hour + 11) % 12 + 1, c.minute ?? 0) }
+        return String(format: "%02d:%02d", hour, c.minute ?? 0)
+    }
+
+    public static func meridiem(_ date: Date) -> String {
+        Calendar.current.component(.hour, from: date) < 12 ? "AM" : "PM"
+    }
+
+    public static func time(_ date: Date, twelveHour: Bool) -> String {
+        twelveHour ? "\(hhmm(date, twelveHour: true)) \(meridiem(date))" : hhmm(date)
     }
 }
