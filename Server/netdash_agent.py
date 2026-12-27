@@ -4,8 +4,9 @@ import json, os, re, shutil, socket, subprocess, sys, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PORT = 9785
-# Written by netdash-vpn.timer when Mullvad runs inside a gluetun container.
+# Both are written by netdash-vpn.timer, so this process never needs access to Docker.
 VPN_FILE = "/run/netdash/vpn"
+DOCKER_FILE = "/run/netdash/docker"
 REAL_FS = {"ext2", "ext3", "ext4", "xfs", "btrfs", "zfs", "f2fs", "ntfs", "ntfs3", "fuseblk", "exfat", "fuse.mergerfs"}
 
 
@@ -98,6 +99,23 @@ def vpn():
     return "on" if status.startswith("Connected") else "off"
 
 
+def docker():
+    """Container counts, with the names of any that need attention; None without fresh data."""
+    try:
+        if time.time() - os.path.getmtime(DOCKER_FILE) >= 180:
+            return None
+    except OSError:
+        return None
+    rows = [r for r in (line.split("|", 2) for line in read(DOCKER_FILE).split("\n")) if len(r) == 3]
+    return {
+        "total": len(rows),
+        "running": sum(state == "running" for state, _, _ in rows),
+        "unhealthy": [name for state, status, name in rows
+                      if state in ("restarting", "dead") or "(unhealthy)" in status],
+        "stopped": [name for state, _, name in rows if state in ("exited", "created", "paused")],
+    }
+
+
 def stats(tailscale_ip):
     up = read("/proc/uptime").split()
     return {
@@ -110,6 +128,7 @@ def stats(tailscale_ip):
         "memory": memory(),
         "disks": disks(),
         "vpn": vpn(),
+        "docker": docker(),
     }
 
 

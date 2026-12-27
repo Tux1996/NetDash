@@ -23,7 +23,7 @@ Tests: `cd Packages/NetDashCore && swift test`
 
 ## Widgets
 - **NetDash** (small, medium, large): network status. Large combines your server, today and status.
-- **Server** (medium, shown under your server's name): addresses, temperature, uptime, CPU, memory, drives, Mullvad.
+- **Server** (medium, shown under your server's name): addresses, temperature, uptime, CPU, memory, drives, Mullvad, Docker containers.
 - **Today** (medium): time, date, location, weather, last speed test (tap to run one).
 
 The shield (Tailscale) and signal icon (Personal Hotspot) run Shortcuts named `NetDash Tailscale` and
@@ -35,8 +35,9 @@ Copy `Server/install-netdash-agent.sh` to a Linux server with Tailscale and run
 and has **no password**, so any device on your tailnet can read it.
 Remove with `sudo systemctl disable --now netdash-agent`.
 
-If a Docker container named `gluetun` exists, the installer also adds `netdash-vpn.timer`, which records
-its health once a minute for the Mullvad reading (remove the same way).
+If Docker is installed, the installer also adds `netdash-vpn.timer`, which records container states once a
+minute (remove the same way). A container named `gluetun` also provides the Mullvad reading. Container names
+are included in the stats. Containers without a health check count as healthy while they run.
 After editing `netdash_agent.py`, run `python3 Server/build_installer.py`.
 
 ## Notes

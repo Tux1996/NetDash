@@ -7,6 +7,7 @@ extension DashContent {
         if panel == .server || size == .large {
             if let s = server?.stats {
                 parts.append("Server \(s.host). " + (server?.status == .ok ? "Online. " : "Showing old data. ")
+                             + (s.docker.map { "Docker \($0.summary). " } ?? "")
                              + (s.tempC.map { "Temperature \(Int($0)) Celsius. " } ?? "")
                              + s.disks.filter { !$0.mount.hasPrefix("/boot") }.map { "Drive \($0.mount) \(Int($0.ratio * 100)) percent used." }.joined(separator: " "))
             } else {
@@ -62,12 +63,16 @@ extension Renderer {
             return
         }
         pen.text(s.lan.isEmpty ? s.tailscale : s.lan, 42, y + 48, 3.4, 0.8, t.fg, maxWidth: 300)
-        pen.text("TS " + s.tailscale, 42, y + 82, 2.2, 0.74, t.dim, maxWidth: 300)
+        pen.text("TS " + s.tailscale, 42, y + 78, 2.2, 0.74, t.dim, maxWidth: 300)
         let ping = r?.checks.first { $0.ms != nil && $0.id == LocalDefaults.serverID }?.ms.map { "  \($0)MS" } ?? ""
         let age = snap?.received.map { "SEEN \(Format.age(c.now.timeIntervalSince($0))) AGO" } ?? ""
-        pen.text(ok ? "UP " + (s.uptime.map(Self.uptime) ?? "?") + ping : age, 42, y + 108, 2.5, 0.76, ok ? t.fg : t.warn, maxWidth: 300)
+        pen.text(ok ? "UP " + (s.uptime.map(Self.uptime) ?? "?") + ping : age, 42, y + 101, 2.4, 0.76, ok ? t.fg : t.warn, maxWidth: 300)
         if let vpn = s.vpn {
-            pen.text("MULLVAD " + vpn.uppercased(), 42, y + 136, 2.5, 0.76, vpn == "on" ? t.accent : t.warn, maxWidth: 300)
+            pen.text("MULLVAD " + vpn.uppercased(), 42, y + 124, 2.4, 0.76, vpn == "on" ? t.accent : t.warn, maxWidth: 300)
+        }
+        if let d = s.docker {
+            let color = !d.unhealthy.isEmpty ? t.bad : d.stopped.isEmpty ? t.accent : t.warn
+            pen.text("DOCKER " + d.summary.uppercased(), 42, y + 147, 2.1, 0.76, color, maxWidth: 300)
         }
 
         pen.vertDots(356, y + 46, y + 154)
@@ -81,15 +86,15 @@ extension Renderer {
         // One column per drive; the boot partition is not a drive of its own.
         let disks = Array(s.disks.filter { !$0.mount.hasPrefix("/boot") }.prefix(4))
         guard !disks.isEmpty else { return }
-        for dotX in stride(from: 42.0, to: 638, by: 6) { pen.dot(dotX, y + 164, 1.8, t.unlit) }
+        for dotX in stride(from: 42.0, to: 638, by: 6) { pen.dot(dotX, y + 170, 1.8, t.unlit) }
         let gap = 18.0
         let column = (596 - gap * Double(disks.count - 1)) / Double(disks.count)
         for (i, disk) in disks.enumerated() {
             let left = 42 + Double(i) * (column + gap)
             let name = disk.mount == "/" ? "SYSTEM" : (disk.mount as NSString).lastPathComponent.uppercased()
-            pen.text(name, left, y + 178, 2.2, 0.74, t.dim, maxWidth: column)
-            pen.text("\(Self.bytes(disk.used))/\(Self.bytes(disk.total))", left, y + 202, 2.6, 0.78, t.fg, maxWidth: column)
-            pen.dottedBar(left, y + 230, column, ratio: disk.ratio, color: level(disk.ratio))
+            pen.text(name, left, y + 184, 2.2, 0.74, t.dim, maxWidth: column)
+            pen.text("\(Self.bytes(disk.used))/\(Self.bytes(disk.total))", left, y + 208, 2.6, 0.78, t.fg, maxWidth: column)
+            pen.dottedBar(left, y + 236, column, ratio: disk.ratio, color: level(disk.ratio))
         }
     }
 

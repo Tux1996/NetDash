@@ -11,8 +11,9 @@ import json, os, re, shutil, socket, subprocess, sys, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PORT = 9785
-# Written by netdash-vpn.timer when Mullvad runs inside a gluetun container.
+# Both are written by netdash-vpn.timer, so this process never needs access to Docker.
 VPN_FILE = "/run/netdash/vpn"
+DOCKER_FILE = "/run/netdash/docker"
 REAL_FS = {"ext2", "ext3", "ext4", "xfs", "btrfs", "zfs", "f2fs", "ntfs", "ntfs3", "fuseblk", "exfat", "fuse.mergerfs"}
 
 
@@ -105,6 +106,23 @@ def vpn():
     return "on" if status.startswith("Connected") else "off"
 
 
+def docker():
+    """Container counts, with the names of any that need attention; None without fresh data."""
+    try:
+        if time.time() - os.path.getmtime(DOCKER_FILE) >= 180:
+            return None
+    except OSError:
+        return None
+    rows = [r for r in (line.split("|", 2) for line in read(DOCKER_FILE).split("\n")) if len(r) == 3]
+    return {
+        "total": len(rows),
+        "running": sum(state == "running" for state, _, _ in rows),
+        "unhealthy": [name for state, status, name in rows
+                      if state in ("restarting", "dead") or "(unhealthy)" in status],
+        "stopped": [name for state, _, name in rows if state in ("exited", "created", "paused")],
+    }
+
+
 def stats(tailscale_ip):
     up = read("/proc/uptime").split()
     return {
@@ -117,6 +135,7 @@ def stats(tailscale_ip):
         "memory": memory(),
         "disks": disks(),
         "vpn": vpn(),
+        "docker": docker(),
     }
 
 
@@ -160,29 +179,38 @@ RestartSec=10
 [Install]
 WantedBy=multi-user.target
 UNIT
-# Mullvad in a gluetun container: a root timer records only its health, so the
+# A root timer records container states (and gluetun's health, for Mullvad), so the
 # network-facing agent never needs access to Docker.
 DOCKER=$(command -v docker || true)
-if [ -n "$DOCKER" ] && "$DOCKER" inspect gluetun >/dev/null 2>&1; then
-cat > /opt/netdash/vpn.sh <<VPN
+if [ -n "$DOCKER" ]; then
+rm -f /opt/netdash/has-gluetun
+if "$DOCKER" inspect gluetun >/dev/null 2>&1; then touch /opt/netdash/has-gluetun; fi
+cat > /opt/netdash/vpn.sh <<'VPN'
 #!/bin/sh
 mkdir -p /run/netdash
-s=\$($DOCKER inspect -f '{{if .State.Running}}{{.State.Health.Status}}{{else}}stopped{{end}}' gluetun 2>/dev/null)
-echo "\${s:-missing}" > /run/netdash/vpn
 chmod 755 /run/netdash
-chmod 644 /run/netdash/vpn
+if list=$(docker ps -a --format '{{.State}}|{{.Status}}|{{.Names}}' 2>/dev/null); then
+  echo "$list" > /run/netdash/docker
+  chmod 644 /run/netdash/docker
+fi
+if [ -f /opt/netdash/has-gluetun ]; then
+  s=$(docker inspect -f '{{if .State.Running}}{{.State.Health.Status}}{{else}}stopped{{end}}' gluetun 2>/dev/null)
+  echo "${s:-missing}" > /run/netdash/vpn
+  chmod 644 /run/netdash/vpn
+fi
 VPN
 cat > /etc/systemd/system/netdash-vpn.service <<UNIT
 [Unit]
-Description=Record gluetun health for NetDash
+Description=Record Docker container states for NetDash
 
 [Service]
 Type=oneshot
+Environment=PATH=$(dirname "$DOCKER"):/usr/bin:/bin
 ExecStart=/bin/sh /opt/netdash/vpn.sh
 UNIT
 cat > /etc/systemd/system/netdash-vpn.timer <<UNIT
 [Unit]
-Description=Check gluetun health for NetDash every minute
+Description=Check Docker containers for NetDash every minute
 
 [Timer]
 OnBootSec=30

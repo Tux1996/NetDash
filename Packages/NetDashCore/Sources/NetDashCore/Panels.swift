@@ -14,6 +14,25 @@ public struct ServerStats: Codable, Sendable, Equatable {
         public var total: Double
         public var ratio: Double { total > 0 ? used / total : 0 }
     }
+    public struct Docker: Codable, Sendable, Equatable {
+        public var total: Int
+        public var running: Int
+        public var unhealthy: [String]
+        public var stopped: [String]
+
+        public var healthy: Bool { unhealthy.isEmpty && stopped.isEmpty }
+
+        /// "9/10 HEALTHY" style text: the one container at fault by name, otherwise a count.
+        public var summary: String {
+            let count = "\(running)/\(total)"
+            if unhealthy.count == 1 { return "\(count) BAD \(unhealthy[0])" }
+            if unhealthy.count > 1 { return "\(count) \(unhealthy.count) BAD" }
+            if stopped.count == 1 { return "\(count) OFF \(stopped[0])" }
+            if stopped.count > 1 { return "\(count) \(stopped.count) OFF" }
+            return "\(count) HEALTHY"
+        }
+    }
+    public var docker: Docker?
     public var host: String
     public var lan: String
     public var tailscale: String

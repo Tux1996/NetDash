@@ -26,29 +26,38 @@ RestartSec=10
 [Install]
 WantedBy=multi-user.target
 UNIT
-# Mullvad in a gluetun container: a root timer records only its health, so the
+# A root timer records container states (and gluetun's health, for Mullvad), so the
 # network-facing agent never needs access to Docker.
 DOCKER=$(command -v docker || true)
-if [ -n "$DOCKER" ] && "$DOCKER" inspect gluetun >/dev/null 2>&1; then
-cat > /opt/netdash/vpn.sh <<VPN
+if [ -n "$DOCKER" ]; then
+rm -f /opt/netdash/has-gluetun
+if "$DOCKER" inspect gluetun >/dev/null 2>&1; then touch /opt/netdash/has-gluetun; fi
+cat > /opt/netdash/vpn.sh <<'VPN'
 #!/bin/sh
 mkdir -p /run/netdash
-s=\\$($DOCKER inspect -f '{{{{if .State.Running}}}}{{{{.State.Health.Status}}}}{{{{else}}}}stopped{{{{end}}}}' gluetun 2>/dev/null)
-echo "\\${{s:-missing}}" > /run/netdash/vpn
 chmod 755 /run/netdash
-chmod 644 /run/netdash/vpn
+if list=$(docker ps -a --format '{{{{.State}}}}|{{{{.Status}}}}|{{{{.Names}}}}' 2>/dev/null); then
+  echo "$list" > /run/netdash/docker
+  chmod 644 /run/netdash/docker
+fi
+if [ -f /opt/netdash/has-gluetun ]; then
+  s=$(docker inspect -f '{{{{if .State.Running}}}}{{{{.State.Health.Status}}}}{{{{else}}}}stopped{{{{end}}}}' gluetun 2>/dev/null)
+  echo "${{s:-missing}}" > /run/netdash/vpn
+  chmod 644 /run/netdash/vpn
+fi
 VPN
 cat > /etc/systemd/system/netdash-vpn.service <<UNIT
 [Unit]
-Description=Record gluetun health for NetDash
+Description=Record Docker container states for NetDash
 
 [Service]
 Type=oneshot
+Environment=PATH=$(dirname "$DOCKER"):/usr/bin:/bin
 ExecStart=/bin/sh /opt/netdash/vpn.sh
 UNIT
 cat > /etc/systemd/system/netdash-vpn.timer <<UNIT
 [Unit]
-Description=Check gluetun health for NetDash every minute
+Description=Check Docker containers for NetDash every minute
 
 [Timer]
 OnBootSec=30
