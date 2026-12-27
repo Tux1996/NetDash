@@ -51,6 +51,7 @@ extension Renderer {
         case .ok: "ONLINE"
         case .away: "AWAY"
         case .noAgent: "NO STATS"
+        case .unset: "NOT SET UP"
         case nil: "NO DATA"
         }
         pen.dot(42, y + 20, 10, ok ? t.accent : t.warn)
@@ -59,7 +60,7 @@ extension Renderer {
 
         guard let s else {
             pen.text("NO SERVER STATS YET", 42, y + 80, 3.0, 0.76, t.fg, maxWidth: 596)
-            pen.text(snap?.status == .away ? "TURN ON TAILSCALE" : "INSTALL THE AGENT ON THE SERVER", 42, y + 124, 2.4, 0.74, t.dim, maxWidth: 596)
+            pen.text(snap?.status == .away ? "TURN ON TAILSCALE" : snap?.status == .unset ? "ADD THE STATS ADDRESS IN SETTINGS" : "INSTALL THE AGENT ON THE SERVER", 42, y + 124, 2.4, 0.74, t.dim, maxWidth: 596)
             return
         }
         pen.text(s.lan.isEmpty ? s.tailscale : s.lan, 42, y + 48, 3.4, 0.8, t.fg, maxWidth: 300)

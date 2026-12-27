@@ -13,7 +13,14 @@ final class CoreTests: XCTestCase {
     private func assemble(_ f: Facts, previous: Reading? = nil, servers: [CheckResult] = [],
                           baseline: Baseline? = nil, network: DeviceNetwork = DeviceNetwork(kind: .wifi)) -> Reading {
         Engine.assemble(fresh: f, network: network, servers: servers, previous: previous,
-                        settings: AppSettings(), baseline: baseline, shortcut: nil)
+                        settings: withServer, baseline: baseline, shortcut: nil)
+    }
+
+    /// An unconfigured build has no default server, so tests add it.
+    private var withServer: AppSettings {
+        var s = AppSettings()
+        s.servers = [.home]
+        return s
     }
 
     private func server(_ state: CheckState, _ msg: String) -> CheckResult {
@@ -64,7 +71,7 @@ final class CoreTests: XCTestCase {
     func testTransitions() {
         let a = assemble(facts(), servers: [server(.ok, "12MS")])
         let b = assemble(facts(ip: "5.6.7.8"), previous: a, servers: [server(.warn, "AWAY")])
-        let t = Transitions.between(a, b, settings: AppSettings())
+        let t = Transitions.between(a, b, settings: withServer)
         XCTAssertEqual(t.events.map(\.type), ["IP CHG", "SRV DOWN"])
         XCTAssertEqual(t.alerts.map(\.key), ["server_down"])
         XCTAssertEqual(b.ipChanges, 1)
@@ -111,5 +118,18 @@ final class CoreTests: XCTestCase {
         XCTAssertTrue(DeviceProbe.isTailscale("100.64.0.1"))
         XCTAssertFalse(DeviceProbe.isTailscale("100.128.0.1"))
         XCTAssertEqual(Format.shortIP("2001:db8:0:0:1:2:3:4"), "2001:db8..4")
+    }
+}
+
+final class AppGroupTests: XCTestCase {
+    func testResignedGroupsAreFound() {
+        let profile = Data("""
+        junk<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>Entitlements</key><dict>
+        <key>com.apple.security.application-groups</key><array><string>group.from.profile</string></array>
+        </dict></dict></plist>junk
+        """.utf8)
+        XCTAssertEqual(AppGroup.candidates(info: ["ALTAppGroups": ["group.alt"]], profile: profile, configured: "group.built"),
+                       ["group.alt", "group.built", "group.from.profile"])
+        XCTAssertEqual(AppGroup.candidates(info: [:], profile: nil, configured: "group.built"), ["group.built"])
     }
 }

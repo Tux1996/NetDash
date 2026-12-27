@@ -46,7 +46,7 @@ public struct ServerStats: Codable, Sendable, Equatable {
 
 /// The last stats received, kept while the server is out of reach.
 public struct ServerSnapshot: Codable, Sendable, Equatable {
-    public enum Status: String, Codable, Sendable { case ok, away, noAgent }
+    public enum Status: String, Codable, Sendable { case ok, away, noAgent, unset }
     public var stats: ServerStats?
     public var received: Date?
     public var status: Status

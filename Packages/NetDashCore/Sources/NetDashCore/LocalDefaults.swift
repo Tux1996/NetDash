@@ -12,4 +12,6 @@ public enum LocalDefaults {
     public static let serverLabel = value("NDServerLabel", "SRV")
     public static let serverHost = value("NDServerHost", "server.example.ts.net")
     public static let serverIP = value("NDServerIP", "100.64.0.1")
+    /// False in a build without its own values, such as the released .ipa.
+    public static var hasServer: Bool { serverHost != "server.example.ts.net" }
 }

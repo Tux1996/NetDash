@@ -94,6 +94,7 @@ public struct Engine: Sendable {
     }
 
     private func fetchStats(_ settings: AppSettings, tailscale: Bool) async -> ServerSnapshot {
+        if !LocalDefaults.hasServer && (settings.statsURL ?? "").isEmpty { return ServerSnapshot(status: .unset) }
         if let data = await HTTP.data(settings.effectiveStatsURL, timeout: 4),
            let stats = try? JSONDecoder().decode(ServerStats.self, from: data) {
             return ServerSnapshot(stats: stats, received: Date(), status: .ok)

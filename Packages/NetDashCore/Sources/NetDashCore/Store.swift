@@ -20,7 +20,7 @@ public struct Store: Sendable {
 
     public static var shared: Store {
         let fm = FileManager.default
-        let dir = fm.containerURL(forSecurityApplicationGroupIdentifier: appGroup)
+        let dir = AppGroup.containerURL
             ?? fm.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         return Store(directory: dir.appendingPathComponent("NetDash", isDirectory: true))
     }

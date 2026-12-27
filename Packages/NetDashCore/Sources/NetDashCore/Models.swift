@@ -96,7 +96,7 @@ public struct AppSettings: Codable, Sendable, Equatable {
     public var latencyWarnMs = 450
     public var timeout: Double = 4
     public var builtIns: Set<BuiltInCheck> = Set(BuiltInCheck.allCases)
-    public var servers: [ServerCheckConfig] = [.home]
+    public var servers: [ServerCheckConfig] = LocalDefaults.hasServer ? [.home] : []
     public var alertOnVpnDrop = true
     public var alertOnIpChange = true
     public var alertOnPortal = true

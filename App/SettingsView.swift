@@ -61,7 +61,8 @@ struct SettingsView: View {
                 } header: {
                     Text("Server stats address")
                 } footer: {
-                    Text("Where the NetDash agent on your server answers. Leave empty for \(LocalDefaults.serverName).")
+                    Text(LocalDefaults.hasServer ? "Where the NetDash agent on your server answers. Leave empty for \(LocalDefaults.serverName)."
+                         : "Where the NetDash agent on your server answers, such as http://your-server:9785/stats.")
                 }
 
                 Section {
