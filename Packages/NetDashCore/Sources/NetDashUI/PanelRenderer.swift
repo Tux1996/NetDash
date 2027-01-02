@@ -147,10 +147,8 @@ extension Renderer {
         local(at: 334)
 
         let by = 608.0, bh = 70.0, br = 35.0
-        pen.button(24 + br, by + br, br, fill: t.btnBg, edge: tailscaleOn ? t.accent : t.btnEdge, width: tailscaleOn ? 2.6 : 1.8)
-        pen.shield(24 + br, by + br, 28, tailscaleOn ? t.accent : t.btnFg, filled: tailscaleOn)
-        pen.button(680 - 24 - br, by + br, br, fill: t.btnBg, edge: t.btnEdge, width: 1.8)
-        pen.signal(680 - 24 - br, by + br, 28, hasNet ? t.btnFg : t.dim, cellular: isCell)
+        shieldButton(24 + br, by + br, br, 28)
+        signalButton(680 - 24 - br, by + br, br, 28)
         let px = 24 + bh + 18
         let pw = 680 - px * 2
         pen.rounded(px, by, pw, bh, br, live)

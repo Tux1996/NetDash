@@ -7,7 +7,7 @@ public struct Store: Sendable {
     public static let maxLog = 20
 
     public enum File: String, CaseIterable, Sendable {
-        case settings, state, baseline, shortcut, speed, log, alerts, server, weather, place
+        case settings, state, baseline, shortcut, speed, log, alerts, server, weather, place, hotspot
         var name: String { "netdash_\(rawValue).json" }
     }
 
@@ -74,6 +74,11 @@ public struct Store: Sendable {
 
     public var place: Place? { read(Place.self, .place) }
     public func save(_ p: Place) { write(p, .place) }
+
+    /// iOS has no way to ask whether the hotspot is on, so the last toggle from NetDash is remembered.
+    public var hotspotRemembered: Bool { read(Bool.self, .hotspot) ?? false }
+    public func saveHotspot(_ on: Bool) { write(on, .hotspot) }
+    public var hotspotOn: Bool { DeviceProbe.switches().hotspot || hotspotRemembered }
 
     public var log: [LogEvent] { read([LogEvent].self, .log) ?? [] }
     public func append(_ events: [LogEvent]) {

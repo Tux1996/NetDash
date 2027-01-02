@@ -27,8 +27,9 @@ struct Renderer {
         default: ""
         }
     }
-    /// The shield toggles Tailscale, so it shows Tailscale's state; the pill shows the VPN estimate.
-    var tailscaleOn: Bool { r?.network.tailscale ?? false }
+    /// The buttons show the state of what they toggle: solid when on, white when off.
+    var tailscaleOn: Bool { c.tailscaleOn }
+    var hotspotOn: Bool { c.hotspotOn }
     var isCell: Bool { r?.network.kind == .cell }
     var hasNet: Bool { !netName.isEmpty }
     private var tls: String { f.tls.replacingOccurrences(of: "TLSv", with: "T") }
@@ -59,6 +60,20 @@ struct Renderer {
     private func offlinePanel(_ x: Double, _ y: Double) {
         pen.text(r == nil ? "NO DATA" : "OFFLINE", x, y, 6.2, 0.78, t.bad)
         pen.text(r == nil ? "OPEN THE APP" : "NO ROUTE TO HOST", x, y + 72, 3.2, 0.72, t.dim)
+    }
+
+    func shieldButton(_ x: Double, _ y: Double, _ r: Double, _ s: Double) {
+        pen.shield(x, y, s, toggleBack(x, y, r, on: tailscaleOn), filled: tailscaleOn)
+    }
+
+    func signalButton(_ x: Double, _ y: Double, _ r: Double, _ s: Double) {
+        pen.signal(x, y, s, toggleBack(x, y, r, on: hotspotOn), cellular: isCell)
+    }
+
+    /// Draws the circle and returns the colour for the icon on it.
+    private func toggleBack(_ x: Double, _ y: Double, _ r: Double, on: Bool) -> Color {
+        pen.button(x, y, r, fill: on ? t.accent : t.btnBg, edge: on ? t.accent : .white, width: 2)
+        return on ? t.pillFg : .white
     }
 
     func deck() {
@@ -103,10 +118,8 @@ struct Renderer {
 
         let by = 250.0, bh = 56.0, br = 28.0
         let left = 20 + br, right = 680 - 20 - br
-        pen.button(left, by + br, br, fill: t.btnBg, edge: tailscaleOn ? t.accent : t.btnEdge, width: tailscaleOn ? 2.4 : 1.6)
-        pen.shield(left, by + br, 24, tailscaleOn ? t.accent : t.btnFg, filled: tailscaleOn)
-        pen.button(right, by + br, br, fill: t.btnBg, edge: t.btnEdge)
-        pen.signal(right, by + br, 24, hasNet ? t.btnFg : t.dim, cellular: isCell)
+        shieldButton(left, by + br, br, 24)
+        signalButton(right, by + br, br, 24)
 
         let px = left + br + 14
         let pw = right - br - 14 - px
@@ -144,12 +157,10 @@ struct Renderer {
         }
 
         let by = sy + sh - 46, br = 27.0
-        pen.button(rx + 28, by, br, fill: t.btnBg, edge: tailscaleOn ? t.accent : t.btnEdge, width: 2)
-        pen.shield(rx + 28, by, 22, tailscaleOn ? t.accent : t.btnFg, filled: tailscaleOn)
+        shieldButton(rx + 28, by, br, 22)
         pen.button(rx + 102, by, br, fill: live)
         pen.pauseBars(rx + 102, by, 20, t.pillFg)
-        pen.button(rx + 176, by, br, fill: t.btnBg, edge: t.btnEdge, width: 2)
-        pen.signal(rx + 176, by, 22, hasNet ? t.btnFg : t.dim, cellular: isCell)
+        signalButton(rx + 176, by, br, 22)
     }
 
     func small() {

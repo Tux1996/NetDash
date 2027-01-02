@@ -39,6 +39,8 @@ public struct DashContent: Sendable {
     public var weather: Weather?
     /// The time the clock shows; a widget timeline sets one per minute.
     public var now = Date()
+    public var tailscaleOn = DeviceProbe.switches().tailscale
+    public var hotspotOn = Store.shared.hotspotOn
 
     public init(reading: Reading?, settings: AppSettings, speed: SpeedResult?,
                 only: Set<String>? = nil, layout: MediumLayout? = nil, theme: ThemeName? = nil,

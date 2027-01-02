@@ -89,6 +89,14 @@ public enum DeviceProbe {
         return DeviceNetwork(kind: kind, lan: lan, tailscale: tailscale)
     }
 
+    /// What the widget's two buttons show, read at the moment of drawing.
+    public static func switches() -> (tailscale: Bool, hotspot: Bool) {
+        let all = addresses()
+        return (all.contains { $0.name.hasPrefix("utun") && isTailscale($0.address) },
+                // iOS bridges hotspot clients on 172.20.10.x. The bridge shows up once a device connects.
+                all.contains { $0.name.hasPrefix("bridge") && $0.address.hasPrefix("172.20.10.") })
+    }
+
     /// Tailscale hands out 100.64.0.0/10 and fd7a:115c:a1e0::/48.
     public static func isTailscale(_ address: String) -> Bool {
         if address.lowercased().hasPrefix("fd7a:115c:a1e0:") { return true }
