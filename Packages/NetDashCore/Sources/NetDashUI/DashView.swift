@@ -15,6 +15,17 @@ public enum DashSize: Sendable {
     }
     public var aspect: Double { design.width / design.height }
 
+    static let clockStep = 10.5
+
+    /// Top-left of the large clock in design coordinates, where the widget has one.
+    func clockOrigin(_ panel: DashPanel) -> CGPoint? {
+        switch self {
+        case .small: nil
+        case .medium: panel == .local ? CGPoint(x: 42, y: 60) : nil
+        case .large: CGPoint(x: 42, y: 358)
+        }
+    }
+
     /// Centres and radius of the shield and signal circles, in design coordinates. Small has none.
     func controls(_ layout: MediumLayout) -> (shield: CGPoint, signal: CGPoint, radius: Double)? {
         switch self {
@@ -116,6 +127,19 @@ public struct DashView: View {
         }
         .accessibilityElement()
         .accessibilityLabel(panel == .network && size != .large ? content.accessibilitySummary : content.panelSummary(panel, size))
+        .overlay {
+            if let clock = size.clockOrigin(panel) {
+                GeometryReader { geo in
+                    let design = size.design
+                    let scale = min(geo.size.width / design.width, geo.size.height / design.height)
+                    ClockDigits(time: Format.hhmm(content.now, twelveHour: content.twelveHour),
+                                theme: theme, step: DashSize.clockStep * scale)
+                        .offset(x: (geo.size.width - design.width * scale) / 2 + clock.x * scale,
+                                y: (geo.size.height - design.height * scale) / 2 + clock.y * scale)
+                }
+                .accessibilityHidden(true)
+            }
+        }
         .overlay {
             if interactive, size == .medium, panel == .local {
                 Link(destination: DashAction.speed.url) { Color.clear.contentShape(Rectangle()) }
